@@ -2,6 +2,11 @@
 
 _Generated from release tags with `bash scripts/generate-changelog`._
 
+## v0.7.5 (2026-12-08)
+
+### Fixes
+- fix: enforce single-admin ACL at install (#60)
+
 ## v0.7.4 (2026-09-22)
 
 ### Docs
