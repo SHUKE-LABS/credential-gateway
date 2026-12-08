@@ -173,6 +173,7 @@ On a systemd host, `credential-gateway-admin` is a second, separate service that
 It is deliberately narrow, because anything that can write that file can read and write every proxied credential:
 
 - **Separate, unprivileged process.** Runs as a dedicated non-root user `cg-admin` (not the gateway's root), reaching only `config.yaml` via a POSIX ACL. The file stays `0600 root:root`; the gateway's permission check is ACL-aware and accepts the `cg-admin` named-user grant while still rejecting group- or world-accessible configs.
+- **Single-admin ACL model.** `cg-admin` is the only supported named ACL user. `remote-install.sh` enforces this during install and upgrade on both the config directory and file; an additional named ACL maintainer is unsupported and aborts the install. The runtime permission check validates ACL shape but does not enforce this admin identity.
 - **Loopback only.** Binds `127.0.0.1:8099` and nothing else — reach it through an SSH tunnel:
 
   ```bash
@@ -217,6 +218,7 @@ Each listener implements `Start() / Stop()`. `Gateway.Start()` launches all of t
 **Security notes:**
 
 - Config file permissions are validated at startup (`0600` required; group- or world-readable rejected). The check is ACL-aware: it reads the real POSIX ACL entries rather than the mask reflected into the mode bits, so a `0600` file with a named-user ACL grant (as the admin UI installs for `cg-admin`) is accepted, while any `group::`, named-group, or `other::` access is still rejected
+- The installer separately enforces the single-admin ACL policy: only `cg-admin` may have a named-user entry; extra named-user entries are rejected during install or upgrade, while runtime validation remains identity-agnostic
 - Credential values are never logged — the HTTP Director explicitly avoids logging injected headers
 - Credentials live only in the protected config file, never in environment variables or worktree files
 

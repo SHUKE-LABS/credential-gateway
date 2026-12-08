@@ -115,6 +115,36 @@ if ! getfacl -pc "${CONFIG_DIR}"  2>/dev/null | grep -qx "user:${ADMIN_USER}:--x
 	echo "       write config.yaml without them — aborting." >&2
 	exit 1
 fi
+
+# The shipped model has one named ACL user: cg-admin. Check access ACLs on both
+# paths, plus default ACLs on the directory (which would otherwise be inherited
+# by a recreated config file), so an accidental second maintainer fails here.
+check_named_user_acl() {
+	local path="$1"
+	local acl_entries
+	local extra_entries
+
+	if ! acl_entries="$(getfacl -pc "${path}" 2>/dev/null)"; then
+		echo "ERROR: could not inspect ACLs on ${path}." >&2
+		return 1
+	fi
+
+	extra_entries="$(printf '%s\n' "${acl_entries}" | awk -F: -v admin="${ADMIN_USER}" '
+		($1 == "user" && $2 != "" && $2 != admin) ||
+		($1 == "default" && $2 == "user" && $3 != "" && $3 != admin) { print }
+	')"
+	if [[ -n "${extra_entries}" ]]; then
+		echo "ERROR: unsupported named-user ACL entry on ${path}:" >&2
+		printf '       %s\n' "${extra_entries}" >&2
+		echo "       only ${ADMIN_USER} may have a named-user ACL entry." >&2
+		return 1
+	fi
+}
+
+if ! check_named_user_acl "${CONFIG_DIR}" ||
+   ! check_named_user_acl "${CONFIG_FILE}"; then
+	exit 1
+fi
 echo ">> verified ${ADMIN_USER} ACL grants on ${CONFIG_FILE}"
 
 systemctl daemon-reload
