@@ -2,6 +2,11 @@
 
 _Generated from release tags with `bash scripts/generate-changelog`._
 
+## v0.7.6 (2026-12-24)
+
+### Docs
+- docs: add BSL 1.1 licence (#62)
+
 ## v0.7.5 (2026-12-08)
 
 ### Fixes
