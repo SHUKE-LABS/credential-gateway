@@ -260,6 +260,15 @@ bash scripts/generate-changelog -   # print the changelog to stdout
 bash scripts/generate-changelog     # write CHANGELOG.md in place
 ```
 
+## License
+
+This project is licensed under the [Business Source License 1.1](LICENSE).
+
+The Additional Use Grant permits production use, but not offering the Licensed
+Work (or a substantially similar work) as a hosted or managed commercial
+service that competes with a paid product or service offered by SHUKE LABS LTD.
+On the Change Date, the license changes to the Apache License, Version 2.0.
+
 ## Project structure
 
 ```
